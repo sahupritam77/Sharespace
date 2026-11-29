@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0912">
+<meta name="description" content="ShareSpace: share, lend, borrow and donate useful items in your community.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%238B5CF6%27/%3E%3Ccircle cx=%2713%27 cy=%2716%27 r=%276%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.5%27/%3E%3Ccircle cx=%2719%27 cy=%2716%27 r=%276%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+<title>ShareSpace - Share More. Waste Less. Connect Better.</title>
+<style>
+/* ===== 1. COLOURS AND BASIC SETUP ===== */
+:root{
+  --bg:#0B0912; --bg2:#151020; --card:#1B1528;
+  --purple:#8B5CF6; --violet:#A78BFA;
+  --text:#FFFFFF; --muted:#A1A1AA;
+  --line:rgba(167,139,250,.18);
+  --grad:linear-gradient(135deg,#8B5CF6,#A78BFA);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,.logo,.btn,nav a,label,.tag{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+p,li,input,select,textarea{font-family:"Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
+img{max-width:100%}
+input,select,textarea{font-size:16px}
+.btn,.chip,.menu-btn,nav a{min-height:44px}
+.page{display:none;padding:110px 0 70px;min-height:80vh}
+.page.active{display:block}
+.modal-box{max-width:min(560px,100%)}
+h2{font-size:clamp(1.7rem,5vw,2.4rem);margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:32px;max-width:560px}
+
+/* ===== 2. NAVIGATION ===== */
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(11,9,18,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:700;cursor:pointer}
+.logo-icon{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:20px}
+nav{display:flex;gap:6px}
+nav a{padding:8px 14px;border-radius:20px;color:var(--muted);font-size:.92rem;cursor:pointer;transition:.25s}
+nav a:hover,nav a.on{color:#fff;background:rgba(139,92,246,.2)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:10px;width:42px;height:42px;font-size:22px;cursor:pointer}
+
+/* ===== 3. BUTTONS AND FORMS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 26px;border-radius:30px;border:1px solid var(--purple);background:transparent;color:#fff;font-size:1rem;font-weight:600;cursor:pointer;transition:.25s}
+.btn.main{background:var(--grad);border-color:transparent}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(139,92,246,.35)}
+.btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none}
+.form{background:rgba(27,21,40,.7);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:640px;backdrop-filter:blur(10px)}
+.field{margin-bottom:18px}
+label{display:block;font-size:.9rem;margin-bottom:6px;color:var(--violet)}
+input,select,textarea{width:100%;padding:13px 15px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:#fff;font-size:1rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
+textarea{min-height:120px;resize:vertical}
+.err{color:#F87171;font-size:.85rem;margin-top:5px;display:none}
+.ok{display:none;margin-top:16px;padding:14px;border-radius:12px;background:rgba(139,92,246,.18);border:1px solid var(--purple)}
+
+/* ===== 4. HERO ===== */
+.hero{padding:150px 0 70px;background:radial-gradient(ellipse at 70% 0%,rgba(139,92,246,.28),transparent 60%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.08;margin-bottom:18px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.1rem;margin-bottom:28px;max-width:480px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-art{position:relative;height:340px}
+.bubble{position:absolute;border-radius:24px;border:1px solid var(--line);background:rgba(27,21,40,.75);backdrop-filter:blur(10px);padding:16px 18px;display:flex;align-items:center;gap:12px;animation:float 6s ease-in-out infinite}
+.bubble i{width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-size:20px;font-style:normal}
+.bubble b{display:block;font-family:"Trebuchet MS",Arial,sans-serif}
+.bubble small{color:var(--muted)}
+.b1{top:10px;left:0}.b2{top:120px;right:0;animation-delay:-2s}.b3{bottom:10px;left:40px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-12px)}}
+
+/* ===== 5. CARDS ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.3s}
+.item:hover{transform:translateY(-5px);border-color:var(--purple)}
+.ph{height:150px;display:grid;place-items:center;font-size:42px;color:var(--violet);background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(21,16,32,.9));background-size:cover;background-position:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{overflow:hidden}
+.item-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.item h3{font-size:1.1rem}
+.item p{color:var(--muted);font-size:.92rem;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:.78rem;padding:4px 12px;border-radius:20px;background:rgba(139,92,246,.2);color:var(--violet)}
+.tag.avail{background:rgba(52,211,153,.15);color:#6EE7B7}
+.tag.lent{background:rgba(248,113,113,.15);color:#FCA5A5}
+.item .btn{padding:10px;font-size:.9rem;margin-top:6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 18px;cursor:pointer;transition:.3s;text-align:left}
+.cat:hover{transform:translateY(-5px);border-color:var(--purple);background:#221a33}
+.cat span{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--grad);font-size:24px;margin-bottom:14px}
+.cat small{color:var(--muted)}
+.glass{background:rgba(27,21,40,.7);border:1px solid var(--line);border-radius:20px;padding:26px;backdrop-filter:blur(10px)}
+.head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.head-row h2{margin:0}
+.block{margin-top:60px}
+
+/* ===== 6. EXPLORE TOOLS ===== */
+.search{position:relative;margin-bottom:16px}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted)}
+.search input{padding-left:46px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.chip{padding:8px 18px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);cursor:pointer;font-family:"Trebuchet MS",Arial,sans-serif;font-size:.9rem;transition:.25s}
+.chip:hover{color:#fff}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.empty{color:var(--muted);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:16px;grid-column:1/-1}
+
+/* ===== 7. STEPS, ABOUT ===== */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step .num{width:44px;height:44px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:700;margin-bottom:14px;font-family:"Trebuchet MS",Arial,sans-serif}
+.step p,.glass p{color:var(--muted)}
+.about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px}
+.about-grid p{margin-bottom:14px;color:var(--muted)}
+.stat{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border:0}
+.stat b{font-size:1.6rem;color:var(--violet);font-family:"Trebuchet MS",Arial,sans-serif;min-width:70px}
+
+/* ===== 8. MODAL AND TOAST ===== */
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(5,3,10,.8);backdrop-filter:blur(6px);padding:20px;overflow-y:auto}
+.modal.open{display:block}
+.modal-box{max-width:560px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.modal-box .ph{height:200px;font-size:60px}
+.modal-in{padding:24px}
+.modal-in h2{font-size:1.6rem}
+.modal-in p{color:var(--muted);margin:12px 0 18px}
+.close{float:right;background:none;border:0;color:var(--muted);font-size:1.6rem;cursor:pointer}
+.modal .btn{width:100%}
+
+/* ===== 9. FOOTER ===== */
+footer{background:var(--bg2);border-top:1px solid var(--line);padding:46px 0 24px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+.foot p{color:var(--muted);margin-top:10px;font-size:.92rem}
+.foot h3{font-size:1rem;margin-bottom:12px}
+.foot a{display:block;color:var(--muted);padding:3px 0;cursor:pointer;font-size:.92rem}
+.foot a:hover{color:var(--violet)}
+.social{display:flex;gap:10px;margin-top:6px}
+.social span{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:19px;transition:.25s;cursor:pointer}
+.social span:hover{color:#fff;background:var(--purple)}
+.copy{text-align:center;color:var(--muted);font-size:.85rem;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+
+/* ===== 10. MOBILE AND TABLET ===== */
+@media(min-width:861px) and (max-width:1100px){
+  nav a{padding:8px 10px;font-size:.85rem}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+}
+@media(min-width:1500px){
+  .wrap{max-width:1240px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+}
+@media(max-width:860px){
+  .menu-btn{display:block}
+  nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:12px 20px 18px;border-bottom:1px solid var(--line)}
+  nav.show{display:flex}
+  nav a{padding:12px 14px}
+  .hero-grid,.about-grid,.foot{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .hero{padding-top:120px}
+  .hero-art{height:300px}
+}
+@media(max-width:480px){
+  .wrap{padding:0 16px}
+  .hero-btns .btn{width:100%}
+  .grid{grid-template-columns:1fr}
+  .form{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION BAR ===== -->
+<header>
+  <div class="wrap bar">
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></div>
+      ShareSpace
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+    <nav id="nav">
+      <a data-page="home">Home</a>
+      <a data-page="explore">Explore Items</a>
+      <a data-page="share">Share an Item</a>
+      <a data-page="categories">Categories</a>
+      <a data-page="how">How It Works</a>
+      <a data-page="about">About Us</a>
+      <a data-page="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== HOME ===== -->
+<section class="page active" id="home" style="padding-top:0">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Share More. Waste Less. Connect Better.</h1>
+        <p>ShareSpace is a community platform where neighbours lend, borrow and donate useful things, so good items get used again instead of sitting unused.</p>
+        <div class="hero-btns">
+          <button class="btn main" onclick="showPage('explore')">Explore Items</button>
+          <button class="btn" onclick="showPage('share')">Share an Item</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="bubble b1"><i><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6"/></svg></i><div><b>Lent today</b><small>Calculus textbook</small></div></div>
+        <div class="bubble b2"><i><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></svg></i><div><b>Donated</b><small>Study desk</small></div></div>
+        <div class="bubble b3"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a5 5 0 0 1 6 0"/></svg></i><div><b>Neighbours connected</b><small>Growing every day</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap block" style="margin-top:20px">
+    <div class="head-row"><div><h2>Featured categories</h2><p class="sub" style="margin:0">Pick a category to see what your community is sharing.</p></div></div>
+    <div class="cats" id="homeCats"></div>
+  </div>
+  <div class="wrap block">
+    <div class="head-row"><h2>Recently shared</h2><button class="btn" onclick="showPage('explore')">See all items</button></div>
+    <div class="grid" id="recentGrid"></div>
+  </div>
+</section>
+
+<!-- ===== EXPLORE ===== -->
+<section class="page" id="explore">
+  <div class="wrap">
+    <h2>Explore items</h2>
+    <p class="sub">Search by name or description, or filter by category.</p>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="searchBox" placeholder="Search items, for example calculator" aria-label="Search items">
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="itemGrid"></div>
+  </div>
+</section>
+
+<!-- ===== SHARE ===== -->
+<section class="page" id="share">
+  <div class="wrap">
+    <h2>Share an item</h2>
+    <p class="sub">Add something useful. It appears in Explore Items right away.</p>
+    <form class="form" id="shareForm" novalidate>
+      <div class="field"><label for="iName">Item name</label><input id="iName" type="text" maxlength="60"><div class="err" id="eName">Enter the item name.</div></div>
+      <div class="field"><label for="iCat">Category</label><select id="iCat"></select></div>
+      <div class="field"><label for="iDesc">Description</label><textarea id="iDesc" maxlength="250"></textarea><div class="err" id="eDesc">Describe the item in at least 10 characters.</div></div>
+      <div class="field"><label for="iImg">Image URL (optional)</label><input id="iImg" type="url" placeholder="https://..."></div>
+      <div class="field"><label for="iAvail">Availability</label>
+        <select id="iAvail"><option>Available to borrow</option><option>Available to donate</option><option>Currently lent out</option></select></div>
+      <button class="btn main" type="submit">Share this item</button>
+      <div class="ok" id="shareOk">Item shared. You can find it in Explore Items.</div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section class="page" id="categories">
+  <div class="wrap">
+    <h2>Categories</h2>
+    <p class="sub">Choose a category to see only its items.</p>
+    <div class="cats" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="page" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Three simple steps to start sharing.</p>
+    <div class="steps">
+      <div class="glass step"><div class="num">1</div><h3>Explore useful items</h3><p>Browse what people nearby have shared, or search for exactly what you need.</p></div>
+      <div class="glass step"><div class="num">2</div><h3>Connect with the community</h3><p>Send a borrow request and agree on a pickup time with the owner.</p></div>
+      <div class="glass step"><div class="num">3</div><h3>Share, borrow or donate</h3><p>Lend what you rarely use, borrow what you need once, or donate for good.</p></div>
+    </div>
+    <div style="margin-top:30px"><button class="btn main" onclick="showPage('explore')">Start exploring</button></div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="page" id="about">
+  <div class="wrap">
+    <h2>About ShareSpace</h2>
+    <p class="sub">Built for communities that would rather share than buy and throw away.</p>
+    <div class="about-grid">
+      <div class="glass">
+        <p>Most homes hold books, tools and gadgets that are used a few times a year. Meanwhile, someone nearby is buying the same thing new.</p>
+        <p>ShareSpace connects these two people. Lending and donating keeps useful items in use, saves money and reduces waste.</p>
+        <p>Every shared item also builds trust between neighbours, students and families, which makes the community stronger.</p>
+      </div>
+      <div class="glass">
+        <div class="stat"><b>Reuse</b><span>Items get a longer life</span></div>
+        <div class="stat"><b>Save</b><span>Borrow instead of buying</span></div>
+        <div class="stat"><b>Care</b><span>Less waste for the planet</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="page" id="contact">
+  <div class="wrap">
+    <h2>Contact us</h2>
+    <p class="sub">Questions or ideas? Send us a message.</p>
+    <form class="form" id="contactForm" novalidate>
+      <div class="field"><label for="cName">Name</label><input id="cName" type="text"><div class="err" id="ecName">Enter your name.</div></div>
+      <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email"><div class="err" id="ecEmail">Enter a valid email address.</div></div>
+      <div class="field"><label for="cMsg">Message</label><textarea id="cMsg"></textarea><div class="err" id="ecMsg">Write a message of at least 10 characters.</div></div>
+      <button class="btn main" type="submit">Send message</button>
+      <div class="ok" id="contactOk">Message sent. Thank you, we will reply soon.</div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== ITEM DETAILS (popup) ===== -->
+<div class="modal" id="modal">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="ph" id="mImg"></div>
+    <div class="modal-in">
+      <button class="close" id="mClose" aria-label="Close">&times;</button>
+      <h2 id="mName"></h2>
+      <div class="row" style="justify-content:flex-start"><span class="tag" id="mCat"></span><span class="tag" id="mAvail"></span></div>
+      <p id="mDesc"></p>
+      <button class="btn main" id="mBtn">Request to Borrow</button>
+      <div class="ok" id="mOk"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="logo"><div class="logo-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></div>ShareSpace</div>
+        <p>Share More. Waste Less. Connect Better.</p>
+      </div>
+      <div><h3>Explore</h3>
+        <a data-go="home">Home</a><a data-go="explore">Explore Items</a><a data-go="share">Share an Item</a><a data-go="categories">Categories</a></div>
+      <div><h3>Company</h3>
+        <a data-go="how">How It Works</a><a data-go="about">About Us</a><a data-go="contact">Contact</a>
+        <div class="social" style="margin-top:12px">
+          <span title="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
+          <span title="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span>
+          <span title="X"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="copy">&copy; 2026 ShareSpace. College IT project.</div>
+  </div>
+</footer>
+
+<script>
+// ===== 1. DATA =====
+var categories = ["Books","Electronics","Sports","Furniture","Study Materials","Others"];
+
+// Simple SVG icons (one per category)
+var icons = {
+  "Books":'<svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/></svg>',
+  "Electronics":'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+  "Sports":'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  "Furniture":'<svg viewBox="0 0 24 24"><path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h18v5H3zM5 16v4M19 16v4"/></svg>',
+  "Study Materials":'<svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h6"/></svg>',
+  "Others":'<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
+};
+
+// Starter items
+var sampleItems = [
+  {id:1,name:"Engineering Mathematics Textbook",category:"Books",description:"Clean copy of the 3rd semester maths textbook with solved examples. Happy to lend for one month.",availability:"Available to borrow",image:"110450"},
+  {id:2,name:"Scientific Calculator",category:"Electronics",description:"Casio scientific calculator, works perfectly. Great for exams and lab work.",availability:"Available to borrow",image:"110451"},
+  {id:3,name:"Badminton Racket Set",category:"Sports",description:"Two rackets and three shuttlecocks. Perfect for weekend games in the park.",availability:"Available to borrow",image:"110452"},
+  {id:4,name:"Wooden Study Desk",category:"Furniture",description:"Sturdy desk with one drawer. Moving out soon, so I am giving it away for free.",availability:"Available to donate",image:"110453"},
+  {id:5,name:"Handwritten Data Structures Notes",category:"Study Materials",description:"Complete and neatly written notes covering arrays, trees, graphs and sorting.",availability:"Available to borrow",image:"110454"},
+  {id:6,name:"Portable Bluetooth Speaker",category:"Electronics",description:"Compact speaker with good battery life. Ideal for a group study break or a small event.",availability:"Currently lent out",image:"110456"},
+  {id:7,name:"Yoga Mat and Dumbbells",category:"Sports",description:"Non-slip yoga mat with a pair of 2 kg dumbbells. Good for home workouts.",availability:"Available to donate",image:"110457"},
+  {id:8,name:"Foldable Bookshelf",category:"Furniture",description:"Four-shelf foldable bookshelf that is easy to move and assemble. Light wear.",availability:"Available to borrow",image:"110459"},
+  {id:9,name:"Drawing Instruments Box",category:"Study Materials",description:"Full drafter set with compass, set squares and scale. Used for one semester.",availability:"Available to borrow",image:"110460"},
+  {id:10,name:"Extension Board (5 sockets)",category:"Others",description:"Safe 5-socket extension board with a 3 metre cable. Useful for events and hostels.",availability:"Available to borrow",image:"110461"}
+];
+
+var items = [];            // all items (samples + user items)
+var currentCategory = "All";
+var openItemId = null;
+
+// ===== 2. LOCAL STORAGE =====
+function loadItems(){
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem("sharespaceItems")) || []; } catch(e){ saved = []; }
+  items = saved.concat(sampleItems);   // newest user items first
+}
+function saveUserItem(item){
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem("sharespaceItems")) || []; } catch(e){ saved = []; }
+  saved.unshift(item);
+  try { localStorage.setItem("sharespaceItems", JSON.stringify(saved)); } catch(e){}
+}
+
+// ===== 3. SHORTCUT =====
+function $(id){ return document.getElementById(id); }
+function countIn(cat){ return items.filter(function(i){ return i.category === cat; }).length; }
+
+// ===== 4. PAGE NAVIGATION =====
+function showPage(name){
+  var pages = document.querySelectorAll(".page");
+  for(var i=0;i<pages.length;i++){ pages[i].classList.remove("active"); }
+  $(name).classList.add("active");
+  var links = document.querySelectorAll("nav a");
+  for(var j=0;j<links.length;j++){
+    links[j].classList.toggle("on", links[j].getAttribute("data-page") === name);
+  }
+  $("nav").classList.remove("show");
+  if(name === "explore"){ renderExplore(); }
+  if(name === "home"){ renderHome(); }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ===== 5. BUILDING CARDS =====
+// Builds an <img> for an item. If the image is missing, a category icon is shown instead.
+// Local files only need the file name (no folder). Common extensions are tried automatically.
+var extensions = [".jpg",".jpeg",".png",".webp",".JPG",".JPEG",".PNG",".WEBP"];
+
+function imgHTML(item){
+  var src = item.image || "";
+  if(src === ""){ return icons[item.category]; }
+  var isLink = /^(https?:|data:|\/\/)/i.test(src);
+  var base = src.replace(/\.(jpe?g|png|webp|gif)$/i, "");
+  var first = isLink ? src : (/\.(jpe?g|png|webp|gif)$/i.test(src) ? src : base + extensions[0]);
+  return '<img src="'+first.replace(/"/g,"%22")+'" alt="'+safe(item.name)+'" loading="lazy" decoding="async"'+
+         ' data-base="'+(isLink ? "" : base.replace(/"/g,"%22"))+'" data-i="0" data-cat="'+safe(item.category)+'" onerror="imgFail(this)">';
+}
+
+// Runs when an image cannot load: try the next extension, otherwise show the icon
+function imgFail(img){
+  var base = img.getAttribute("data-base");
+  var i = parseInt(img.getAttribute("data-i"), 10) + 1;
+  if(base !== "" && i < extensions.length){
+    img.setAttribute("data-i", i);
+    img.src = base + extensions[i];
+  } else {
+    img.onerror = null;
+    img.parentNode.innerHTML = icons[img.getAttribute("data-cat")] || "";
+  }
+}
+
+function imageBox(item){
+  return '<div class="ph" style="font-size:42px">'+imgHTML(item)+'</div>';
+}
+function availClass(a){ return a.indexOf("lent") > -1 ? "tag lent" : "tag avail"; }
+
+// Escape text so users cannot inject HTML
+function safe(text){
+  var d = document.createElement("div");
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+function cardHTML(item){
+  return '<article class="item">' + imageBox(item) +
+    '<div class="item-body"><div class="row"><span class="tag">'+safe(item.category)+'</span>' +
+    '<span class="'+availClass(item.availability)+'">'+safe(item.availability)+'</span></div>' +
+    '<h3>'+safe(item.name)+'</h3><p>'+safe(item.description)+'</p>' +
+    '<button class="btn" onclick="openDetails('+item.id+')">View Details</button></div></article>';
+}
+
+// ===== 6. RENDERING =====
+function categoryCards(onClickName){
+  var html = "";
+  for(var i=0;i<categories.length;i++){
+    var c = categories[i];
+    var label = c === "Sports" ? "Sports Equipment" : c;
+    html += '<div class="cat" tabindex="0" onclick="'+onClickName+'(\''+c+'\')">' +
+      '<span>'+icons[c]+'</span><h3>'+label+'</h3><small>'+countIn(c)+' items</small></div>';
+  }
+  return html;
+}
+
+function renderHome(){
+  $("homeCats").innerHTML = categoryCards("goCategory");
+  var html = "";
+  for(var i=0;i<Math.min(4,items.length);i++){ html += cardHTML(items[i]); }
+  $("recentGrid").innerHTML = html;
+}
+
+function renderFilters(){
+  var all = ["All"].concat(categories);
+  var html = "";
+  for(var i=0;i<all.length;i++){
+    html += '<button class="chip'+(all[i]===currentCategory?' on':'')+'" onclick="setCategory(\''+all[i]+'\')">'+all[i]+'</button>';
+  }
+  $("filters").innerHTML = html;
+}
+
+function renderExplore(){
+  renderFilters();
+  var text = $("searchBox").value.toLowerCase().trim();
+  var html = "";
+  var found = 0;
+  for(var i=0;i<items.length;i++){
+    var it = items[i];
+    var okCat = currentCategory === "All" || it.category === currentCategory;
+    var okText = it.name.toLowerCase().indexOf(text) > -1 || it.description.toLowerCase().indexOf(text) > -1;
+    if(okCat && okText){ html += cardHTML(it); found++; }
+  }
+  if(found === 0){ html = '<div class="empty">No items match your search. Try another word or share this item yourself.</div>'; }
+  $("itemGrid").innerHTML = html;
+}
+
+function setCategory(c){ currentCategory = c; renderExplore(); }
+function goCategory(c){ currentCategory = c; $("searchBox").value = ""; showPage("explore"); }
+
+// ===== 7. ITEM DETAILS =====
+function openDetails(id){
+  var item = null;
+  for(var i=0;i<items.length;i++){ if(items[i].id === id){ item = items[i]; } }
+  if(!item){ return; }
+  openItemId = id;
+  var box = $("mImg");
+  box.innerHTML = imgHTML(item);
+  $("mName").textContent = item.name;
+  $("mCat").textContent = item.category;
+  $("mAvail").textContent = item.availability;
+  $("mAvail").className = availClass(item.availability);
+  $("mDesc").textContent = item.description;
+  $("mOk").style.display = "none";
+  var lent = item.availability.indexOf("lent") > -1;
+  $("mBtn").disabled = lent;
+  $("mBtn").textContent = lent ? "Currently unavailable" : "Request to Borrow";
+  $("modal").classList.add("open");
+}
+function closeDetails(){ $("modal").classList.remove("open"); }
+
+$("mBtn").addEventListener("click", function(){
+  $("mOk").textContent = "Request sent. The owner will contact you soon.";
+  $("mOk").style.display = "block";
+  $("mBtn").disabled = true;
+  $("mBtn").textContent = "Request sent";
+});
+$("mClose").addEventListener("click", closeDetails);
+$("modal").addEventListener("click", function(e){ if(e.target === $("modal")){ closeDetails(); } });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeDetails(); } });
+
+// ===== 8. SHARE FORM =====
+function fillCategorySelect(){
+  var html = "";
+  for(var i=0;i<categories.length;i++){ html += "<option>"+categories[i]+"</option>"; }
+  $("iCat").innerHTML = html;
+}
+
+$("shareForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = $("iName").value.trim();
+  var desc = $("iDesc").value.trim();
+  var valid = true;
+  $("eName").style.display = name === "" ? "block" : "none";
+  $("eDesc").style.display = desc.length < 10 ? "block" : "none";
+  if(name === "" || desc.length < 10){ valid = false; }
+  if(!valid){ return; }
+
+  var newItem = {
+    id: Date.now(),
+    name: name,
+    category: $("iCat").value,
+    description: desc,
+    availability: $("iAvail").value,
+    image: $("iImg").value.trim()
+  };
+  saveUserItem(newItem);
+  loadItems();
+  this.reset();
+  $("shareOk").style.display = "block";
+  setTimeout(function(){
+    $("shareOk").style.display = "none";
+    currentCategory = "All";
+    $("searchBox").value = "";
+    showPage("explore");
+  }, 1400);
+});
+
+// ===== 9. CONTACT FORM =====
+$("contactForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = $("cName").value.trim();
+  var email = $("cEmail").value.trim();
+  var msg = $("cMsg").value.trim();
+  var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  $("ecName").style.display = name === "" ? "block" : "none";
+  $("ecEmail").style.display = emailOk ? "none" : "block";
+  $("ecMsg").style.display = msg.length < 10 ? "block" : "none";
+  if(name === "" || !emailOk || msg.length < 10){ $("contactOk").style.display = "none"; return; }
+  $("contactOk").style.display = "block";
+  this.reset();
+});
+
+// ===== 10. EVENTS =====
+$("searchBox").addEventListener("input", renderExplore);
+$("menuBtn").addEventListener("click", function(){ $("nav").classList.toggle("show"); });
+
+var navLinks = document.querySelectorAll("nav a");
+for(var n=0;n<navLinks.length;n++){
+  navLinks[n].addEventListener("click", function(){ showPage(this.getAttribute("data-page")); });
+}
+var footLinks = document.querySelectorAll("[data-go]");
+for(var f=0;f<footLinks.length;f++){
+  footLinks[f].addEventListener("click", function(){ showPage(this.getAttribute("data-go")); });
+}
+// Keyboard support for category cards
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && e.target.classList.contains("cat")){ e.target.click(); }
+});
+
+// ===== 11. START =====
+loadItems();
+fillCategorySelect();
+$("catGrid").innerHTML = categoryCards("goCategory");
+renderHome();
+renderFilters();
+renderExplore();
+document.querySelector('nav a[data-page="home"]').classList.add("on");
+</script>
+</body>
+</html>
